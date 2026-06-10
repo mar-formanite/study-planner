@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyForge — AI-Powered Study Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Study<strong>Forge</strong></span>
+      </div>
+      <p class="tagline">AI-powered study plans, built around your schedule</p>
+    </div>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────── -->
+  <main>
+
+    <!-- Input Card -->
+    <section class="card input-card" id="input-section">
+      <div class="card-header">
+        <h2>Plan your study session</h2>
+        <p>Fill in the details below and let the AI build your personalised schedule.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="subject">
+            <span class="label-icon">📚</span> Subject
+          </label>
+          <input
+            type="text"
+            id="subject"
+            placeholder="e.g. Data Structures, Organic Chemistry"
+            autocomplete="off"
+            maxlength="80"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="exam_date">
+            <span class="label-icon">📅</span> Exam Date
+          </label>
+          <input type="date" id="exam_date" />
+        </div>
+
+        <div class="form-group">
+          <label for="daily_hours">
+            <span class="label-icon">⏱</span> Daily Study Hours
+            <span class="label-hint" id="hours-display">2h</span>
+          </label>
+          <input type="range" id="daily_hours" min="0.5" max="10" step="0.5" value="2" />
+          <div class="range-labels"><span>0.5h</span><span>10h</span></div>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <span class="label-icon">🎯</span> Current Knowledge Level
+          </label>
+          <div class="level-selector">
+            <button class="level-btn" data-level="beginner">
+              <span class="level-dot beginner"></span>
+              Beginner
+            </button>
+            <button class="level-btn active" data-level="intermediate">
+              <span class="level-dot intermediate"></span>
+              Intermediate
+            </button>
+            <button class="level-btn" data-level="advanced">
+              <span class="level-dot advanced"></span>
+              Advanced
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-generate" id="generate-btn">
+        <span class="btn-text">Generate My Study Plan</span>
+        <span class="btn-loader" id="btn-loader" style="display:none">
+          <span class="spinner"></span> Building your plan…
+        </span>
+      </button>
+
+      <p class="error-msg" id="error-msg"></p>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section" style="display:none">
+
+      <!-- Stats Row -->
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-days">—</div>
+          <div class="stat-label">Days to Exam</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-hours">—</div>
+          <div class="stat-label">Total Study Hours</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-topics">—</div>
+          <div class="stat-label">Study Tasks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-level">—</div>
+          <div class="stat-label">Level</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="card progress-card">
+        <div class="progress-header">
+          <div>
+            <h3>Your Progress</h3>
+            <p class="progress-sub" id="progress-sub">0 of 0 tasks completed</p>
+          </div>
+          <div class="progress-pct" id="progress-pct">0%</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="phase-legend">
+          <span class="legend-dot build"></span>Build-Up
+          <span class="legend-dot intensive"></span>Intensive
+          <span class="legend-dot revision"></span>Revision
+          <span class="legend-dot exam"></span>Exam Eve
+        </div>
+      </div>
+
+      <!-- AI Tips -->
+      <div class="card tips-card" id="tips-card">
+        <div class="tips-header">
+          <div class="tips-icon">✨</div>
+          <div>
+            <h3>AI Study Tips</h3>
+            <p id="tips-subject-label">Personalised advice for your subject</p>
+          </div>
+        </div>
+        <ul class="tips-list" id="tips-list"></ul>
+      </div>
+
+      <!-- Schedule Table -->
+      <div class="card schedule-card">
+        <div class="schedule-header">
+          <h3>Day-by-Day Schedule</h3>
+          <div class="schedule-controls">
+            <button class="ctrl-btn" id="expand-all-btn">Expand All</button>
+            <button class="ctrl-btn danger" id="reset-btn">Reset Progress</button>
+          </div>
+        </div>
+        <div id="schedule-container"></div>
+      </div>
+
+      <button class="btn-secondary" id="new-plan-btn">← Plan Another Subject</button>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Built by <strong>Maryam Rasheed</strong> · FCCU Lahore · Powered by Gemini 2.0 Flash</p>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
